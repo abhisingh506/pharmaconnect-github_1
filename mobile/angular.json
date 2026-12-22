@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "analytics": false },
+  "projects": {
+    "mobile": {
+      "projectType": "application", "root": "", "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:application",
+          "options": {
+            "outputPath": { "base": "dist", "browser": "" }, "index": "src/index.html", "browser": "src/main.ts", "polyfills": ["zone.js"],
+            "tsConfig": "tsconfig.json", "assets": [{ "glob": "**/*", "input": "web/public" }, { "glob": "**/*", "input": "public" }], "styles": ["web/src/styles.scss", "src/mobile.scss"],
+            "outputHashing": "none", "allowedCommonJsDependencies": ["qrcode"],
+            "optimization": { "scripts": true, "styles": { "minify": true, "inlineCritical": false }, "fonts": false }
+          }
+        }
+      }
+    }
+  }
+}

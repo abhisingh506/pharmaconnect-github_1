@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.angular/
+web/
+android/app/google-services.json
+android/keystore.properties
+*.jks

@@ -1,0 +1,44 @@
+{
+  "name": "pharmaconnect-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/prepare.mjs && ng build",
+    "sync": "npm run build && cap sync android",
+    "android": "npm run sync && cap open android"
+  },
+  "dependencies": {
+    "@angular/common": "^18.2.0",
+    "@angular/compiler": "^18.2.0",
+    "@angular/core": "^18.2.0",
+    "@angular/forms": "^18.2.0",
+    "@angular/platform-browser": "^18.2.0",
+    "@angular/router": "^18.2.0",
+    "@aparajita/capacitor-secure-storage": "^8.0.0",
+    "@capacitor-firebase/messaging": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/barcode-scanner": "^3.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@microsoft/signalr": "^8.0.7",
+    "firebase": "^12.0.0",
+    "qrcode": "^1.5.4",
+    "rxjs": "^7.8.1",
+    "tslib": "^2.6.0",
+    "zone.js": "~0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^18.2.0",
+    "@angular/cli": "^18.2.0",
+    "@angular/compiler-cli": "^18.2.0",
+    "@capacitor/cli": "^8.0.0",
+    "@types/qrcode": "^1.5.5",
+    "typescript": "~5.5.4"
+  }
+}

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PharmaConnect</title>
+<style>body{margin:0;padding:72px 24px 40px;font:18px/1.5 Roboto,sans-serif;color:#101d1a;background:#fff;text-align:center}h1{font-size:25px;margin:0 0 10px}p{margin:0 0 14px;color:#445750}a{display:block;margin:14px auto;max-width:360px;padding:16px;border-radius:28px;background:#0a7a5c;color:#fff;font-weight:bold;text-decoration:none}a.plain{background:#eef2f0;color:#101d1a}</style></head>
+<body>
+<div id="old"><h1>One update needed</h1>
+<p>PharmaConnect needs a newer version of Android System WebView, a free Google app that is already on your phone.</p>
+<p>ऐप चलाने के लिए यह मुफ़्त अपडेट करें।</p>
+<a href="https://play.google.com/store/apps/details?id=com.google.android.webview">Update Android System WebView</a>
+<a class="plain" href="https://play.google.com/store/apps/details?id=com.android.chrome">Update Google Chrome</a>
+<p>Then close PharmaConnect and open it again.</p></div>
+<div id="other" style="display:none"><h1>Couldn't open PharmaConnect</h1><p>Please try again.</p><a href="/">Try again</a></div>
+<script>var m=/Chrome\/(\d+)/.exec(navigator.userAgent);if(m&&+m[1]>=111){document.getElementById('old').style.display='none';document.getElementById('other').style.display='block';}</script>
+</body></html>

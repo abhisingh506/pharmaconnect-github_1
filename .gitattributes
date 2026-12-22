@@ -1,0 +1,7 @@
+* text=auto
+# These run on Linux in the build, also when the project is pushed from Windows.
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary

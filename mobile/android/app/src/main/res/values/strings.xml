@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PharmaConnect</string>
+    <string name="title_activity_main">PharmaConnect</string>
+    <string name="package_name">in.pharmaconnect.app</string>
+    <string name="custom_url_scheme">in.pharmaconnect.app</string>
+</resources>

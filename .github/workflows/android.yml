@@ -1,0 +1,102 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['web/**', 'mobile/**', '.github/workflows/android.yml']
+  workflow_dispatch:      # the "Run workflow" button
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SIGNED: ${{ secrets.KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the screens and copy them into the Android project
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run sync
+
+      - name: Firebase file for notifications (only if the secret is set)
+        working-directory: mobile/android
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          else
+            echo "::notice::No GOOGLE_SERVICES_JSON secret, so this build has no push notifications."
+          fi
+
+      # The same test key every time, so a new test APK installs over the old one.
+      - name: Test signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+
+      - name: Build the test APK
+        working-directory: mobile/android
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          chmod +x gradlew
+          ./gradlew assembleDebug -PbuildNumber=${{ github.run_number }} --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PharmaConnect-test-${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PharmaConnect-test-apk
+          path: PharmaConnect-test-*.apk
+          if-no-files-found: error
+
+      - name: Build the signed release (only if the signing secrets are set)
+        if: env.SIGNED == 'true'
+        working-directory: mobile/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > pharmaconnect.jks
+          printf 'storeFile=pharmaconnect.jks\nstorePassword=%s\nkeyAlias=pharmaconnect\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > keystore.properties
+          ./gradlew bundleRelease assembleRelease -PbuildNumber=${{ github.run_number }} --no-daemon --stacktrace
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/PharmaConnect-playstore-${{ github.run_number }}.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/PharmaConnect-release-${{ github.run_number }}.apk"
+
+      - name: Delete the signing files
+        if: always()
+        run: rm -f mobile/android/pharmaconnect.jks mobile/android/keystore.properties
+
+      - uses: actions/upload-artifact@v4
+        if: env.SIGNED == 'true'
+        with:
+          name: PharmaConnect-release
+          path: |
+            PharmaConnect-playstore-*.aab
+            PharmaConnect-release-*.apk
+          if-no-files-found: error
